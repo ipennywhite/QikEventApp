@@ -1,0 +1,76 @@
+﻿@model Common.Models.Event
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+<p class="text-muted">@Model.Category | @Model.Date.ToString("dddd, dd MMMM yyyy HH:mm") | @Model.Venue</p>
+<p>@Model.Description</p>
+<p><strong>Organiser:</strong> @Model.Organiser | <strong>Ticket Price:</strong> €@Model.TicketPrice.ToString("F2") | <strong>Capacity:</strong> @Model.Capacity</p>
+
+<hr />
+
+<h3>Generate Document (Poster or Programme)</h3>
+<form asp-action="GenerateDocument" method="post" class="row g-3 mb-4">
+    <input type="hidden" name="eventId" value="@Model.Id" />
+
+    <div class="col-md-4">
+        <label for="documentType" class="form-label">Document Type</label>
+        <select id="documentType" name="documentType" class="form-select">
+            <option value="poster">Poster PDF</option>
+            <option value="programme">Programme PDF</option>
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label for="layout" class="form-label">Poster Layout</label>
+        <select id="layout" name="layout" class="form-select">
+            <option value="professional">Professional</option>
+            <option value="minimal">Minimal</option>
+            <option value="conference">Conference</option>
+        </select>
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-success">Generate PDF</button>
+    </div>
+</form>
+
+<hr />
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h3>Sessions</h3>
+    <a asp-action="AddSession" asp-route-eventId="@Model.Id" class="btn btn-sm btn-primary">Add Session</a>
+</div>
+
+@if (Model.Sessions != null && Model.Sessions.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Session</th>
+                <th>Speaker</th>
+                <th>Room</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Sessions.OrderBy(x => x.StartTime))
+            {
+                <tr>
+                    <td>@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</td>
+                    <td>@s.Title</td>
+                    <td>@s.Speaker</td>
+                    <td>@s.Room</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No sessions added yet.</p>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-2">Back to Event Catalogue</a>

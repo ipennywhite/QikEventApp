@@ -1,0 +1,46 @@
+﻿@model IEnumerable<Common.Models.Event>
+
+@{
+    ViewData["Title"] = "Event Catalogue";
+}
+
+<h1>Event Catalogue</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Event</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Organiser</th>
+            <th>Ticket Price</th>
+            <th>Capacity</th>
+            <th>Sessions</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Category</td>
+                <td>@item.Date.ToString("dd MMM yyyy HH:mm")</td>
+                <td>@item.Venue</td>
+                <td>@item.Organiser</td>
+                <td>€@item.TicketPrice.ToString("F2")</td>
+                <td>@item.Capacity</td>
+                <td>@(item.Sessions?.Count ?? 0)</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details &amp; PDFs</a>
+                    <a asp-action="AddSession" asp-route-id="@item.Id" asp-route-eventId="@item.Id" class="btn btn-sm btn-outline-secondary">Add Session</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
