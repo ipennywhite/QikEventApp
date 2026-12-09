@@ -11,23 +11,23 @@ using System.Security.Policy;
 
 // Configure QuestPDF license before creating or generating PDFs
 QuestPDF.Settings.License = LicenseType.Community;
-
+// Set the default font family for all PDF documents
 var builder = WebApplication.CreateBuilder(args);
-
+// Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-
+// Register ApplicationDbContext for Identity
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
-
+// Register EventDbContext for event-related data
 builder.Services.AddDbContext<EventDbContext>(options =>
     options.UseSqlServer(connectionString));
-
+// Register EventDbRepository for IEventRepository
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
+// Configure Identity services with default settings and link to ApplicationDbContext
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationDbContext>();
-
+// Add Razor Pages support
 builder.Services.AddControllersWithViews();
 
 // Register IEventRepository with EF Core EventDbRepository
