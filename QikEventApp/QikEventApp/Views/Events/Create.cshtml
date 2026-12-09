@@ -55,7 +55,8 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Capacity" class="form-control" type="number" />
+                <label asp-for="Capacity" class="form-label"></label>
+                <input asp-for="Capacity" type="number" min="1" max="100000" class="form-control" />
                 <span asp-validation-for="Capacity" class="text-danger"></span>
             </div>
 
