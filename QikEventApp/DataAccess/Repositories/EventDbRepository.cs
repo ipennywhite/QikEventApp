@@ -48,6 +48,8 @@ namespace DataAccess.Repositories
 
         public void AddSession(Session session)
         {
+            session.Id = 0;
+            session.Event = null; // Ensure EF Core doesn't try to insert a new Event.
             _context.Sessions.Add(session);
             _context.SaveChanges();
         }

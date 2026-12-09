@@ -6,13 +6,15 @@ using QuestPDF.Infrastructure;
 namespace QikEventApp.Services.PosterLayouts
 {
     /// <summary>
-    /// Formal poster layout featuring a centred title, divider rule,
-    /// and a bordered summary card for key event details.
+    /// Formal poster layout featuring a centred title, optional event image,
+    /// divider rule, and a bordered summary card for key event details.
     /// </summary>
     public class ProfessionalLayoutStrategy : IPosterLayoutStrategy
     {
         public byte[] GeneratePoster(Event eventItem)
         {
+            string? resolvedImagePath = ResolveImagePath(eventItem.ImagePath);
+
             return Document.Create(container =>
             {
                 container.Page(page =>
@@ -29,6 +31,16 @@ namespace QikEventApp.Services.PosterLayouts
                         col.Item().AlignCenter().Text(eventItem.Title)
                             .FontSize(26).Bold().FontColor(Colors.Black);
                         col.Item().LineHorizontal(1.5f).LineColor(Colors.Blue.Darken2);
+
+                        if (!string.IsNullOrWhiteSpace(resolvedImagePath))
+                        {
+                            col.Item()
+                                .Height(180)
+                                .AlignCenter()
+                                .Image(resolvedImagePath)
+                                .FitArea();
+                        }
+
                         col.Item().AlignCenter().Text(eventItem.Description).FontSize(12);
 
                         col.Item().PaddingTop(12)
@@ -45,6 +57,26 @@ namespace QikEventApp.Services.PosterLayouts
                     });
                 });
             }).GeneratePdf();
+        }
+
+        private static string? ResolveImagePath(string? imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath))
+                return null;
+
+            string webRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            if (!Directory.Exists(webRoot))
+            {
+                webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            }
+
+            string relativePath = imagePath
+                .TrimStart('~', '/', '\\')
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
+
+            string fullPath = Path.Combine(webRoot, relativePath);
+            return File.Exists(fullPath) ? fullPath : null;
         }
     }
 }

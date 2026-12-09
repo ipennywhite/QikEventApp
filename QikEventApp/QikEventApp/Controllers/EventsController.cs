@@ -12,13 +12,15 @@ namespace QikEventApp.Controllers
     public class EventsController : Controller
     {
         private readonly IEventRepository _eventRepository;
+        private readonly IWebHostEnvironment _environment;
 
         /// <summary>
         /// Constructor injection of IEventRepository so data access stays abstracted.
         /// </summary>
-        public EventsController(IEventRepository eventRepository)
+        public EventsController(IEventRepository eventRepository, IWebHostEnvironment environment)
         {
             _eventRepository = eventRepository;
+            _environment = environment;
         }
 
         // GET: /Events
@@ -49,8 +51,22 @@ namespace QikEventApp.Controllers
         // POST: /Events/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Event eventItem)
+        public IActionResult Create(Event eventItem, IFormFile? imageFile)
         {
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                string imagesFolder = Path.Combine(_environment.WebRootPath, "images");
+                Directory.CreateDirectory(imagesFolder);
+
+                string uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(imageFile.FileName)}";
+                string fullPath = Path.Combine(imagesFolder, uniqueFileName);
+
+                using var stream = new FileStream(fullPath, FileMode.Create);
+                imageFile.CopyTo(stream);
+
+                eventItem.ImagePath = $"/images/{uniqueFileName}";
+            }
+
             if (ModelState.IsValid)
             {
                 _eventRepository.AddEvent(eventItem);

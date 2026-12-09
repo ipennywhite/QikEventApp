@@ -7,12 +7,14 @@ namespace QikEventApp.Services.PosterLayouts
 {
     /// <summary>
     /// High-impact conference poster layout with a bold coloured header banner,
-    /// large display heading, and highlighted schedule/venue block.
+    /// large display heading, optional event image, and highlighted schedule/venue block.
     /// </summary>
     public class ConferenceLayoutStrategy : IPosterLayoutStrategy
     {
         public byte[] GeneratePoster(Event eventItem)
         {
+            string? resolvedImagePath = ResolveImagePath(eventItem.ImagePath);
+
             return Document.Create(container =>
             {
                 container.Page(page =>
@@ -33,6 +35,16 @@ namespace QikEventApp.Services.PosterLayouts
                     {
                         col.Spacing(12);
                         col.Item().Text(eventItem.Description).FontSize(12);
+
+                        if (!string.IsNullOrWhiteSpace(resolvedImagePath))
+                        {
+                            col.Item()
+                                .Height(170)
+                                .AlignCenter()
+                                .Image(resolvedImagePath)
+                                .FitArea();
+                        }
+
                         col.Item().Background(Colors.Grey.Lighten4).Padding(14).Column(info =>
                         {
                             info.Spacing(6);
@@ -45,6 +57,26 @@ namespace QikEventApp.Services.PosterLayouts
                     });
                 });
             }).GeneratePdf();
+        }
+
+        private static string? ResolveImagePath(string? imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath))
+                return null;
+
+            string webRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            if (!Directory.Exists(webRoot))
+            {
+                webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            }
+
+            string relativePath = imagePath
+                .TrimStart('~', '/', '\\')
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
+
+            string fullPath = Path.Combine(webRoot, relativePath);
+            return File.Exists(fullPath) ? fullPath : null;
         }
     }
 }

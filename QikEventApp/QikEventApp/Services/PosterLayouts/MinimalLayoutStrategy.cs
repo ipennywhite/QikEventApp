@@ -7,12 +7,14 @@ namespace QikEventApp.Services.PosterLayouts
 {
     /// <summary>
     /// Clean, low-clutter poster layout with a left-aligned title,
-    /// generous whitespace, and understated typography.
+    /// optional event image, generous whitespace, and understated typography.
     /// </summary>
     public class MinimalLayoutStrategy : IPosterLayoutStrategy
     {
         public byte[] GeneratePoster(Event eventItem)
         {
+            string? resolvedImagePath = ResolveImagePath(eventItem.ImagePath);
+
             return Document.Create(container =>
             {
                 container.Page(page =>
@@ -28,12 +30,42 @@ namespace QikEventApp.Services.PosterLayouts
                         col.Item().AlignLeft().Text($"{eventItem.Category}  |  {eventItem.Date:dd MMM yyyy, HH:mm}")
                             .FontSize(10).FontColor(Colors.Grey.Medium);
                         col.Item().PaddingVertical(8).Text(eventItem.Description);
+
+                        if (!string.IsNullOrWhiteSpace(resolvedImagePath))
+                        {
+                            col.Item()
+                                .Height(150)
+                                .AlignLeft()
+                                .Image(resolvedImagePath)
+                                .FitArea();
+                        }
+
                         col.Item().Text($"Venue: {eventItem.Venue}");
                         col.Item().Text($"Organiser: {eventItem.Organiser}");
                         col.Item().Text($"Ticket Price: €{eventItem.TicketPrice:F2}");
                     });
                 });
             }).GeneratePdf();
+        }
+
+        private static string? ResolveImagePath(string? imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath))
+                return null;
+
+            string webRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            if (!Directory.Exists(webRoot))
+            {
+                webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            }
+
+            string relativePath = imagePath
+                .TrimStart('~', '/', '\\')
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
+
+            string fullPath = Path.Combine(webRoot, relativePath);
+            return File.Exists(fullPath) ? fullPath : null;
         }
     }
 }
