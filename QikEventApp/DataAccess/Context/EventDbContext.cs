@@ -29,12 +29,12 @@ namespace DataAccess.Context
         /// </summary>
         public DbSet<Session> Sessions { get; set; }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            // Configure the database provider and connection string here if needed.
-            // Example for SQL Server:
-            // optionsBuilder.UseSqlServer("YourConnectionStringHere");
-            optionsBuilder.UseLazyLoadingProxies();
-        }
+        //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        //{
+        //    // Configure the database provider and connection string here if needed.
+        //    // Example for SQL Server:
+        //    // optionsBuilder.UseSqlServer("YourConnectionStringHere");
+        //    optionsBuilder.UseLazyLoadingProxies();
+        //}
     }
 }
