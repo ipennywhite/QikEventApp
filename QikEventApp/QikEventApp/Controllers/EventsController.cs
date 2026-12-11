@@ -11,6 +11,9 @@ namespace QikEventApp.Controllers
     /// </summary>
     public class EventsController : Controller
     {
+        /// <summary>
+        /// Gets the event repository for data access.
+        /// </summary>
         private readonly IEventRepository _eventRepository;
         private readonly IWebHostEnvironment _environment;
 
@@ -24,7 +27,7 @@ namespace QikEventApp.Controllers
         }
 
         // GET: /Events
-        public IActionResult Index()
+        public IActionResult Index() //
         {
             var events = _eventRepository.GetEvents().ToList();
             return View(events);
@@ -53,24 +56,28 @@ namespace QikEventApp.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Event eventItem, IFormFile? imageFile)
         {
-            if (imageFile != null && imageFile.Length > 0)
-            {
-                string imagesFolder = Path.Combine(_environment.WebRootPath, "images");
-                Directory.CreateDirectory(imagesFolder);
-
-                string uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(imageFile.FileName)}";
-                string fullPath = Path.Combine(imagesFolder, uniqueFileName);
-
-                using var stream = new FileStream(fullPath, FileMode.Create);
-                imageFile.CopyTo(stream);
-
-                eventItem.ImagePath = $"/images/{uniqueFileName}";
-            }
-
             if (ModelState.IsValid)
             {
+                if (imageFile != null && imageFile.Length > 0)
+                {
+                    string imagesFolder = Path.Combine(_environment.WebRootPath, "images");
+                    Directory.CreateDirectory(imagesFolder);
+
+                    string uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(imageFile.FileName)}";
+                    string fullPath = Path.Combine(imagesFolder, uniqueFileName);
+
+                    using var stream = new FileStream(fullPath, FileMode.Create);
+                    imageFile.CopyTo(stream);
+
+                    eventItem.ImagePath = $"/images/{uniqueFileName}";
+                }
+
                 _eventRepository.AddEvent(eventItem);
                 return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, "Please correct the errors and try again.");
             }
 
             return View(eventItem);
@@ -112,7 +119,7 @@ namespace QikEventApp.Controllers
             int eventId,
             string documentType,
             string? layout,
-            [FromServices] DocumentGenerationService documentGenerationService)
+            [FromServices] DocumentGenerationService documentGenerationService) // Inject the document generation service
         {
             var eventItem = _eventRepository.GetEventById(eventId);
             if (eventItem == null)

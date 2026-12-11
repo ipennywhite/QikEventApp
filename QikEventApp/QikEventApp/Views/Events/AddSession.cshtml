@@ -9,7 +9,7 @@
 
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="AddSession" method="post">
+        <form asp-action="AddSession" method="post" id="addSessionForm">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="EventId" />
 
@@ -27,13 +27,13 @@
 
             <div class="mb-3">
                 <label asp-for="StartTime" class="form-label"></label>
-                <input asp-for="StartTime" type="datetime-local" class="form-control" />
+                <input asp-for="StartTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
                 <span asp-validation-for="StartTime" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label asp-for="EndTime" class="form-label"></label>
-                <input asp-for="EndTime" type="datetime-local" class="form-control" />
+                <input asp-for="EndTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
                 <span asp-validation-for="EndTime" class="text-danger"></span>
             </div>
 
@@ -53,4 +53,14 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        document.getElementById('addSessionForm').addEventListener('submit', function (e) {
+            const start = document.getElementById('StartTime').value;
+            const end = document.getElementById('EndTime').value;
+            if (start && end && new Date(end) <= new Date(start)) {
+                e.preventDefault();
+                alert('End Time must be after Start Time.');
+            }
+        });
+    </script>
 }

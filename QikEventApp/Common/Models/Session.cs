@@ -12,6 +12,7 @@ namespace Common.Models
     /// <summary>
     /// Represents an individual talk, workshop slot, or session within an Event.
     /// Every Session belongs to exactly one Event.
+    /// Annotated with data validation attributes to enforce constraints on properties.
     /// </summary>
     public class Session
     {
@@ -63,6 +64,9 @@ namespace Common.Models
 
         /// <summary>
         /// Navigation property back to the parent Event.
+        /// To enforce that every session belongs to one event.
+        /// Nullable Event? reference allows for lazy loading and optional navigation, 
+        /// but the foreign key constraint ensures that a session cannot exist without an associated event.
         /// </summary>
         public virtual Event? Event { get; set; }
     }

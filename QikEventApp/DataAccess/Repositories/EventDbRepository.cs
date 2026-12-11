@@ -17,6 +17,11 @@ namespace DataAccess.Repositories
     /// </summary>
     public class EventDbRepository : IEventRepository
     {
+        /// <summary>
+        /// EF Core DbContext for accessing the database.
+        /// </summary>
+        
+        // Private field to hold the injected DbContext instance.
         private readonly EventDbContext _context;
 
         /// <summary>
@@ -24,28 +29,30 @@ namespace DataAccess.Repositories
         /// </summary>
         public EventDbRepository(EventDbContext context)
         {
+            //Assigns the injected DbContext to the private field for use in repository methods.
             _context = context;
         }
-
+        /// Retrieves all events, including their associated sessions, as a queryable collection.
         public IQueryable<Event> GetEvents()
         {
             // Eagerly include Sessions so views and programme generators can display session counts/details.
             return _context.Events.Include(e => e.Sessions);
         }
-
+        // Retrieves a single Event by its Id, including its associated Sessions.
         public Event? GetEventById(int id)
         {
+            // Eagerly load the Sessions collection for the specified Event.
             return _context.Events
                 .Include(e => e.Sessions)
                 .FirstOrDefault(e => e.Id == id);
         }
-
+        
         public void AddEvent(Event eventItem)
         {
             _context.Events.Add(eventItem);
             _context.SaveChanges();
         }
-
+        
         public void AddSession(Session session)
         {
             session.Id = 0;

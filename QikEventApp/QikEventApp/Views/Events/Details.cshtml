@@ -4,73 +4,115 @@
     ViewData["Title"] = Model.Title;
 }
 
-<h1>@Model.Title</h1>
-<p class="text-muted">@Model.Category | @Model.Date.ToString("dddd, dd MMMM yyyy HH:mm") | @Model.Venue</p>
-<p>@Model.Description</p>
-<p><strong>Organiser:</strong> @Model.Organiser | <strong>Ticket Price:</strong> €@Model.TicketPrice.ToString("F2") | <strong>Capacity:</strong> @Model.Capacity</p>
+<div class="row mb-3">
+    <div class="@(string.IsNullOrWhiteSpace(Model.ImagePath) ? "col-12" : "col-md-8")">
+        <span class="badge bg-primary mb-2">@Model.Category</span>
+        <h1>@Model.Title</h1>
+        <p class="text-muted mb-2">
+            <strong>Date:</strong> @Model.Date.ToString("dddd, dd MMMM yyyy HH:mm") &nbsp;|&nbsp;
+            <strong>Venue:</strong> @Model.Venue
+        </p>
+        <p>@Model.Description</p>
+        <p class="mb-0">
+            <strong>Organiser:</strong> @Model.Organiser &nbsp;|&nbsp;
+            <strong>Ticket Price:</strong> €@Model.TicketPrice.ToString("F2") &nbsp;|&nbsp;
+            <strong>Capacity:</strong> @Model.Capacity
+        </p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+    {
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <img src="@Model.ImagePath" alt="@Model.Title" class="img-fluid rounded shadow-sm" style="max-height: 220px; object-fit: cover;" />
+        </div>
+    }
+</div>
 
 <hr />
 
-<h3>Generate Document (Poster or Programme)</h3>
-<form asp-action="GenerateDocument" method="post" class="row g-3 mb-4">
-    <input type="hidden" name="eventId" value="@Model.Id" />
+<div class="card bg-light border-0 mb-4">
+    <div class="card-body">
+        <h4 class="card-title mb-3">Generate Document (Poster or Programme)</h4>
+        <form asp-action="GenerateDocument" method="post" target="_blank" class="row g-3">
+            <input type="hidden" name="eventId" value="@Model.Id" />
 
-    <div class="col-md-4">
-        <label for="documentType" class="form-label">Document Type</label>
-        <select id="documentType" name="documentType" class="form-select">
-            <option value="poster">Poster PDF</option>
-            <option value="programme">Programme PDF</option>
-        </select>
+            <div class="col-md-4">
+                <label for="documentType" class="form-label fw-semibold">Document Type</label>
+                <select id="documentType" name="documentType" class="form-select">
+                    <option value="poster">Poster PDF</option>
+                    <option value="programme">Programme PDF</option>
+                </select>
+            </div>
+
+            <div class="col-md-4" id="layoutGroup">
+                <label for="layout" class="form-label fw-semibold">Poster Layout</label>
+                <select id="layout" name="layout" class="form-select">
+                    <option value="professional">Professional</option>
+                    <option value="minimal">Minimal</option>
+                    <option value="conference">Conference</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">Generate PDF</button>
+            </div>
+        </form>
     </div>
-
-    <div class="col-md-4">
-        <label for="layout" class="form-label">Poster Layout</label>
-        <select id="layout" name="layout" class="form-select">
-            <option value="professional">Professional</option>
-            <option value="minimal">Minimal</option>
-            <option value="conference">Conference</option>
-        </select>
-    </div>
-
-    <div class="col-md-4 d-flex align-items-end">
-        <button type="submit" class="btn btn-success">Generate PDF</button>
-    </div>
-</form>
-
-<hr />
+</div>
 
 <div class="d-flex justify-content-between align-items-center mb-2">
-    <h3>Sessions</h3>
-    <a asp-action="AddSession" asp-route-eventId="@Model.Id" class="btn btn-sm btn-primary">Add Session</a>
+    <h3 class="mb-0">Sessions</h3>
+    <a asp-action="AddSession" asp-route-eventId="@Model.Id" class="btn btn-sm btn-primary">+ Add Session</a>
 </div>
 
 @if (Model.Sessions != null && Model.Sessions.Any())
 {
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Time</th>
-                <th>Session</th>
-                <th>Speaker</th>
-                <th>Room</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var s in Model.Sessions.OrderBy(x => x.StartTime))
-            {
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</td>
-                    <td>@s.Title</td>
-                    <td>@s.Speaker</td>
-                    <td>@s.Room</td>
+                    <th>Time</th>
+                    <th>Session</th>
+                    <th>Speaker</th>
+                    <th>Room</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Sessions.OrderBy(x => x.StartTime))
+                {
+                    <tr>
+                        <td>@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</td>
+                        <td class="fw-semibold">@s.Title</td>
+                        <td>@s.Speaker</td>
+                        <td>@s.Room</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 else
 {
-    <p>No sessions added yet.</p>
+    <p class="text-muted">No sessions added yet.</p>
 }
 
 <a asp-action="Index" class="btn btn-secondary mt-2">Back to Event Catalogue</a>
+
+@section Scripts {
+    <script>
+        (function () {
+            const docTypeSelect = document.getElementById('documentType');
+            const layoutSelect = document.getElementById('layout');
+            const layoutGroup = document.getElementById('layoutGroup');
+
+            function toggleLayoutSelect() {
+                const isPoster = docTypeSelect.value === 'poster';
+                layoutSelect.disabled = !isPoster;
+                layoutGroup.style.opacity = isPoster ? '1' : '0.5';
+            }
+
+            docTypeSelect.addEventListener('change', toggleLayoutSelect);
+            toggleLayoutSelect();
+        })();
+    </script>
+}

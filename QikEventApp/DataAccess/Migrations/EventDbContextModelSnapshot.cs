@@ -9,7 +9,9 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 #nullable disable
 
 namespace DataAccess.Migrations
-{
+{ ///    <summary>
+    /// Represents a snapshot of the model for the EventDbContext.
+    /// </summary>
     [DbContext(typeof(EventDbContext))]
     partial class EventDbContextModelSnapshot : ModelSnapshot
     {

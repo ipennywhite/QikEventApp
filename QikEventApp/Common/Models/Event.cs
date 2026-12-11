@@ -12,6 +12,7 @@ namespace Common.Models
     /// <summary>
     /// Represents an event (such as a conference, seminar, or workshop)
     /// that can contain multiple scheduled sessions.
+    /// Annotated with data validation attributes to enforce constraints on properties.
     /// </summary>
     public class Event
     {
